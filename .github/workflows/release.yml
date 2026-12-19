@@ -50,32 +50,28 @@ jobs:
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
           echo "Sürüm $VERSION_NAME (versionCode $VERSION_CODE)"
 
-      - name: Geçici (ephemeral) keystore üret
+      - name: Kalıcı release keystore hazırla
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          KEYSTORE="$RUNNER_TEMP/ci-release.p12"
-          STORE_PASS="darkstone-ci"
-          KEY_ALIAS="darkstone-ci"
-          rm -f "$KEYSTORE"
+          if [ -z "$RELEASE_KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "Kalıcı imzalama secret'ları eksik; geçici keystore üretimi reddedildi." >&2
+            exit 1
+          fi
 
-          keytool -genkeypair \
-            -keystore "$KEYSTORE" \
-            -storetype PKCS12 \
-            -storepass "$STORE_PASS" \
-            -keypass "$STORE_PASS" \
-            -alias "$KEY_ALIAS" \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -dname "CN=Darkstone CI, OU=Ephemeral, O=Darkstone, C=TR"
+          KEYSTORE="$RUNNER_TEMP/release.keystore"
+          rm -f "$KEYSTORE"
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > "$KEYSTORE"
 
           {
             echo "RELEASE_KEYSTORE_PATH=$KEYSTORE"
-            echo "KEYSTORE_PASSWORD=$STORE_PASS"
+            echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
             echo "KEY_ALIAS=$KEY_ALIAS"
-            echo "KEY_PASSWORD=$STORE_PASS"
+            echo "KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
-
-          echo "::warning::Geçici CI keystore kullanılıyor; kalıcı dağıtım için sabit keystore gerekir."
 
       - name: Release APK derle
         run: ./gradlew :app:assembleRelease --no-daemon
