@@ -1,0 +1,18 @@
+{
+  "id": "darkstone-appstore",
+  "name": "Darkstone App Store",
+  "packageName": "com.darkstone.appstore",
+  "repo": "defacesh/darkstone-appstore-app",
+  "platform": "android",
+  "category": "Araçlar",
+  "summary": "Darkstone uygulamaları için hafif, reklamsız uygulama mağazası.",
+  "signing": "ephemeral-ci",
+  "release": {
+    "assetPattern": "darkstone-appstore-*-release.apk",
+    "checksumAssets": [
+      "*.sha256",
+      "SHA256SUMS.txt"
+    ],
+    "versionCodeScheme": "major*10000 + minor*100 + patch"
+  }
+}

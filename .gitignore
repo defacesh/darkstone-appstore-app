@@ -1,0 +1,23 @@
+# Gradle / derleme çıktıları
+.gradle/
+build/
+app/build/
+.kotlin/
+dist/
+
+# Yerel yapılandırma
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# İmzalama sırları (asla commit edilmemeli)
+*.jks
+*.keystore
+*.p12
+keystore.properties
+release.keystore
+
+# Üretilen paketler
+*.apk
+*.aab
