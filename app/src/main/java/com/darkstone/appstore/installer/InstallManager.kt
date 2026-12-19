@@ -29,13 +29,22 @@ class InstallManager(private val context: Context) {
     /**
      * APK'yı [PackageInstaller] oturumu ile kurar. Bu yol kullanıldığında
      * sistem, kurulum kaynağı olarak bu uygulamanın paket adını kaydeder.
+     *
+     * [isUpdate] true ve Android 12+ ise onay penceresi istenmez
+     * (`USER_ACTION_NOT_REQUIRED`); aynı imza/installer şartında sessiz
+     * güncelleme elde edilir.
      */
-    fun installApk(apkFile: File) {
+    fun installApk(apkFile: File, isUpdate: Boolean = false) {
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(
             PackageInstaller.SessionParams.MODE_FULL_INSTALL
         ).apply {
             setSize(apkFile.length())
+            if (isUpdate && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                setRequireUserAction(
+                    PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED
+                )
+            }
         }
 
         val sessionId = installer.createSession(params)

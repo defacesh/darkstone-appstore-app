@@ -147,6 +147,7 @@ class StoreNotifier(private val context: Context) {
         val installIntent = Intent(context, InstallReadyReceiver::class.java).apply {
             putExtra(InstallReadyReceiver.EXTRA_APP_ID, app.id)
             putExtra(InstallReadyReceiver.EXTRA_VERSION_CODE, app.latestRelease.versionCode)
+            putExtra(InstallReadyReceiver.EXTRA_PACKAGE_NAME, app.packageName)
         }
         val installPending = PendingIntent.getBroadcast(
             context,

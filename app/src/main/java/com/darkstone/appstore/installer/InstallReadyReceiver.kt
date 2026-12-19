@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationManagerCompat
+import com.darkstone.appstore.data.local.InstalledAppsProvider
 import com.darkstone.appstore.notifications.StoreNotifier
 import java.io.File
 
@@ -36,7 +37,12 @@ class InstallReadyReceiver : BroadcastReceiver() {
             return
         }
 
-        runCatching { installManager.installApk(apkFile) }
+        runCatching {
+            val packageName = intent.getStringExtra(EXTRA_PACKAGE_NAME)
+            val isUpdate = packageName != null &&
+                InstalledAppsProvider(context).getInstalledVersionCode(packageName) != null
+            installManager.installApk(apkFile, isUpdate = isUpdate)
+        }
             .onFailure { error ->
                 StoreNotifier(context).notifyError(
                     "Kurulum başlatılamadı",
@@ -48,5 +54,6 @@ class InstallReadyReceiver : BroadcastReceiver() {
     companion object {
         const val EXTRA_APP_ID = "app_id"
         const val EXTRA_VERSION_CODE = "version_code"
+        const val EXTRA_PACKAGE_NAME = "package_name"
     }
 }

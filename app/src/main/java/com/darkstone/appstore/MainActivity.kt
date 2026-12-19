@@ -321,7 +321,9 @@ class MainActivity : ComponentActivity() {
                             if (!installManager.canInstallApks()) {
                                 startActivity(installManager.unknownSourcesSettingsIntent())
                             } else {
-                                runCatching { installManager.installApk(cachedFile) }
+                                runCatching {
+                                    installManager.installApk(cachedFile, isUpdate = state.isUpdate)
+                                }
                                     .onFailure { err ->
                                         Toast.makeText(
                                             this@MainActivity,

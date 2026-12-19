@@ -33,8 +33,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // CI'da etiketten türetilir; yerelde varsayılan kalır.
-        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
-        versionName = System.getenv("VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.0.0"
+        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 10001
+        versionName = System.getenv("VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.0.1"
     }
 
     signingConfigs {
