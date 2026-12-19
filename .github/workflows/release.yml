@@ -89,7 +89,7 @@ jobs:
             exit 1
           fi
 
-          FILE_VERSION=$(echo "$VERSION_NAME" | tr -c 'A-Za-z0-9._-' '-')
+          FILE_VERSION=$(printf '%s' "$VERSION_NAME" | tr -c 'A-Za-z0-9._-' '-')
           APK_NAME="darkstone-appstore-${FILE_VERSION}-release.apk"
 
           mkdir -p release-assets
